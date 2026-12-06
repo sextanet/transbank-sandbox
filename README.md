@@ -1,60 +1,64 @@
-# Enables Sandbox for Pest Browser tests
+# Transbank Sandbox
+
+Laravel, Transbank, Webpay and SextaNet products and logos are property of their respective companies.
+
+A local Transbank sandbox for testing Webpay Plus and Oneclick in Laravel, without leaving your machine. It replaces the HTTP calls of the official SDK (`transbank/transbank-sdk`) and serves a fake bank from your own app, so browser tests take a second instead of driving Transbank's integration site.
 
 [![Latest Version on Packagist](https://img.shields.io/packagist/v/sextanet/transbank-sandbox.svg?style=flat-square)](https://packagist.org/packages/sextanet/transbank-sandbox)
-[![GitHub Tests Action Status](https://github.com/spatie/package-transbank-sandbox-laravel/actions/workflows/run-tests.yml/badge.svg)](https://github.com/sextanet/transbank-sandbox/actions?query=workflow%3Arun-tests+branch%3Amain)
-[![GitHub Code Style Action Status](https://github.com/spatie/package-transbank-sandbox-laravel/actions/workflows/fix-php-code-style-issues.yml/badge.svg)](https://github.com/sextanet/transbank-sandbox/actions?query=workflow%3A"Fix+PHP+code+style+issues"+branch%3Amain)
-[![Total Downloads](https://img.shields.io/packagist/dt/sextanet/transbank-sandbox.svg?style=flat-square)](https://packagist.org/packages/sextanet/transbank-sandbox)
-
-This is where your description should go. Limit it to a paragraph or two. Consider adding a small example.
-
-## Support us
-
-[<img src="https://spatie.be/github-ad-image/transbank-sandbox.jpg" width="419px" />](https://spatie.be/github-ad-click/transbank-sandbox)
-
-We invest a lot of resources into creating [best in class open source packages](https://spatie.be/open-source). You can support us by [buying one of our paid products](https://spatie.be/open-source/support-us).
-
-We highly appreciate you sending us a postcard from your hometown, mentioning which of our package(s) you are using. You'll find our address on [our contact page](https://spatie.be/about-us). We publish all received postcards on [our virtual postcard wall](https://spatie.be/open-source/postcards).
+[![GitHub Tests Action Status](https://img.shields.io/github/actions/workflow/status/sextanet/transbank-sandbox/run-tests.yml?branch=main&label=tests&style=flat-square)](https://github.com/sextanet/transbank-sandbox/actions?query=workflow%3Arun-tests+branch%3Amain)
 
 ## Installation
 
-You can install the package via composer:
+Install it as a dev dependency only:
 
 ```bash
-composer require sextanet/transbank-sandbox
+composer require --dev sextanet/transbank-sandbox
 ```
 
-You can publish and run the migrations with:
-
-```bash
-php artisan vendor:publish --tag="transbank-sandbox-migrations"
-php artisan migrate
-```
-
-You can publish the config file with:
-
-```bash
-php artisan vendor:publish --tag="transbank-sandbox-config"
-```
-
-This is the contents of the published config file:
-
-```php
-return [
-];
-```
-
-Optionally, you can publish the views using
-
-```bash
-php artisan vendor:publish --tag="transbank-sandbox-views"
-```
+It works with [sextanet/laravel-webpay](https://github.com/sextanet/laravel-webpay) and [sextanet/laravel-oneclick](https://github.com/sextanet/laravel-oneclick), which expose it through `fakeSandbox()`. Its screens are only registered while running tests.
 
 ## Usage
 
+Decide the outcome before the purchase. The browser goes through the sandbox and straight back to your app:
+
 ```php
-$transbankSandbox = new SextaNet\TransbankSandbox();
-echo $transbankSandbox->echoPhrase('Hello, SextaNet!');
+use SextaNet\LaravelWebpay\Facades\LaravelWebpay;
+
+it('buys credits', function () {
+    $webpay = LaravelWebpay::fakeSandbox()->approvedTransaction();
+
+    visit(route('credits'))
+        ->press('Buy')
+        ->assertSee('Thanks for your purchase');
+
+    $webpay->assertPaid('order-1', 9990);
+});
 ```
+
+```php
+$webpay->approvedTransaction($webpay->approvedCard());
+$webpay->rejectedTransaction($webpay->rejectedCard());
+$webpay->rejectedTransaction($webpay->approvedCard()); // the bank rejects a good card
+$webpay->canceledTransaction();
+```
+
+Oneclick works the same way for card inscriptions, and adds:
+
+```php
+use SextaNet\LaravelOneclick\Facades\LaravelOneclick;
+
+$oneclick = LaravelOneclick::fakeSandbox();
+
+$oneclick->approvedTransaction($oneclick->randomCard()); // inscribes the card, charges are approved
+$oneclick->rejectedCharge();                             // next charges are rejected
+$card = $oneclick->inscribedCard($user);                 // an already inscribed OneclickCard
+```
+
+When no outcome is decided, the sandbox shows a fake bank with every Transbank test card. Each card has a "Pagar" (or "Inscribir") button and an "El banco rechaza" button, reachable with `[data-card="VisaCredit"] [data-action="pay"]`. Set `TRANSBANK_SANDBOX_SCREENS=full` to get the step by step screens that mimic Transbank's site instead.
+
+Assertions: `assertPaid()`, `assertNotPaid()`, `assertNothingPaid()` and `assertCardInscribed()`. All transactions are available through `transactions()`.
+
+The full specification, in Spanish, is in [INSTRUCTIONS.md](INSTRUCTIONS.md).
 
 ## Testing
 
@@ -65,19 +69,6 @@ composer test
 ## Changelog
 
 Please see [CHANGELOG](CHANGELOG.md) for more information on what has changed recently.
-
-## Contributing
-
-Please see [CONTRIBUTING](CONTRIBUTING.md) for details.
-
-## Security Vulnerabilities
-
-Please review [our security policy](../../security/policy) on how to report security vulnerabilities.
-
-## Credits
-
-- [SextaNet](https://github.com/sextanet)
-- [All Contributors](../../contributors)
 
 ## License
 

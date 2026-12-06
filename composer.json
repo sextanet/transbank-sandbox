@@ -1,6 +1,6 @@
 {
     "name": "sextanet/transbank-sandbox",
-    "description": "Enables Sandbox for Pest Browser tests",
+    "description": "Local Transbank sandbox (Webpay Plus and Oneclick) for Laravel tests",
     "keywords": [
         "SextaNet",
         "laravel",
@@ -16,23 +16,22 @@
         }
     ],
     "require": {
-        "php": "^8.4",
-        "illuminate/contracts": "^11.0||^12.0||^13.0",
+        "php": "^8.3",
+        "illuminate/contracts": "^12.0||^13.0",
         "spatie/laravel-package-tools": "^1.16",
         "transbank/transbank-sdk": "^5.1"
     },
     "require-dev": {
         "laravel/pint": "^1.14",
-        "nunomaduro/collision": "^8.8",
-        "orchestra/testbench": "^11.0.0||^10.0.0||^9.0.0",
+        "nunomaduro/collision": "^8.1.1",
+        "orchestra/testbench": "^11.0.0||^10.0.0",
         "pestphp/pest": "^4.0",
         "pestphp/pest-plugin-arch": "^4.0",
         "pestphp/pest-plugin-laravel": "^4.0"
     },
     "autoload": {
         "psr-4": {
-            "SextaNet\\TransbankSandbox\\": "src/",
-            "SextaNet\\TransbankSandbox\\Database\\Factories\\": "database/factories/"
+            "SextaNet\\TransbankSandbox\\": "src/"
         }
     },
     "autoload-dev": {
