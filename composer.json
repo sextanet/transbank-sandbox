@@ -1,0 +1,70 @@
+{
+    "name": "sextanet/transbank-sandbox",
+    "description": "Enables Sandbox for Pest Browser tests",
+    "keywords": [
+        "SextaNet",
+        "laravel",
+        "transbank-sandbox"
+    ],
+    "homepage": "https://github.com/sextanet/transbank-sandbox",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "SextaNet",
+            "email": "dev@sextanet.com",
+            "role": "Developer"
+        }
+    ],
+    "require": {
+        "php": "^8.4",
+        "illuminate/contracts": "^11.0||^12.0||^13.0",
+        "spatie/laravel-package-tools": "^1.16",
+        "transbank/transbank-sdk": "^5.1"
+    },
+    "require-dev": {
+        "laravel/pint": "^1.14",
+        "nunomaduro/collision": "^8.8",
+        "orchestra/testbench": "^11.0.0||^10.0.0||^9.0.0",
+        "pestphp/pest": "^4.0",
+        "pestphp/pest-plugin-arch": "^4.0",
+        "pestphp/pest-plugin-laravel": "^4.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "SextaNet\\TransbankSandbox\\": "src/",
+            "SextaNet\\TransbankSandbox\\Database\\Factories\\": "database/factories/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "SextaNet\\TransbankSandbox\\Tests\\": "tests/",
+            "Workbench\\App\\": "workbench/app/"
+        }
+    },
+    "scripts": {
+        "post-autoload-dump": "@composer run prepare",
+        "prepare": "@php vendor/bin/testbench package:discover --ansi",
+        "test": "vendor/bin/pest",
+        "test-coverage": "vendor/bin/pest --coverage",
+        "format": "vendor/bin/pint"
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true,
+            "phpstan/extension-installer": true
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "SextaNet\\TransbankSandbox\\TransbankSandboxServiceProvider"
+            ],
+            "aliases": {
+                "TransbankSandbox": "SextaNet\\TransbankSandbox\\Facades\\TransbankSandbox"
+            }
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}
